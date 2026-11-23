@@ -29,6 +29,12 @@ def mask_username(username):
         return username[0] + "*" * (len(username) - 2) + username[-1]
 
 
+def brief(text, limit=80):
+    """压缩异常/返回文本，避免多账号汇总后消息过长"""
+    text = str(text).replace("\n", " ").strip()
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
 def check_signed_in_page(html_text):
     """通过正则与关键字精准判断页面是否已处于已签到状态"""
     keywords = ["今日已签到", "您的签到排名", "已签到"]
@@ -185,17 +191,9 @@ def sign_in(cookie_str, index=1):
             print("[SIGN ACTION ERROR]", e)
             msg = "❌ 签到失败"
 
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    result = f"""
-[55188] 签到结果
-
-账号：{username_show}
-时间：{now}
-
-{msg}
-"""
-    print(result)
-    send_wx(result, corpid, corpsecret, agentid)
+    # 只返回结果，由主流程统一汇总推送
+    print(f"[RESULT] 账号{index} {username_show}: {msg}")
+    return {"index": index, "username": username_show, "msg": msg}
 
 
 if __name__ == "__main__":
@@ -206,11 +204,41 @@ if __name__ == "__main__":
         exit()
 
     cookie_list = [c.strip() for c in cookies.split("\n") if c.strip()]
+    results = []
+
     for i, cookie in enumerate(cookie_list, 1):
         try:
-            sign_in(cookie, i)
+            r = sign_in(cookie, i)
+            if r:
+                results.append(r)
         except Exception:
             err = traceback.format_exc()
             print(err)
-            send_wx(f"[55188] 全局异常\n账号{i}\n\n{err}", corpid, corpsecret, agentid)
+            last_line = err.strip().splitlines()[-1] if err.strip() else "未知错误"
+            results.append({
+                "index": i,
+                "username": f"账号{i}",
+                "msg": "❌ 全局异常: " + brief(last_line),
+            })
         time.sleep(2)
+
+    if not results:
+        print("❌ 没有可汇总的签到结果")
+        exit()
+
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    success = sum(1 for r in results if r["msg"].startswith(("🎉", "✅")))
+
+    lines = [
+        f"[55188] 签到结果（共 {len(results)} 个账号）",
+        f"时间：{now}",
+        "",
+    ]
+    for r in results:
+        lines.append(f"{r['index']}. {r['username']}：{brief(r['msg'])}")
+    lines.append("")
+    lines.append(f"汇总：成功/已签到 {success}，异常 {len(results) - success}")
+
+    summary = "\n".join(lines)
+    print("\n" + summary)
+    send_wx(summary, corpid, corpsecret, agentid)
