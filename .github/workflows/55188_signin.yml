@@ -2,7 +2,8 @@ name: Auto Sign-in for BBS
 
 on:
   schedule:
-    - cron: '00 23 * * *'
+    # 北京时间每天 07:00 = UTC 23:00 (前一天)
+    - cron: '30 6 * * *'
   workflow_dispatch:
 
 jobs:
