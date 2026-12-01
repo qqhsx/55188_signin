@@ -2,8 +2,9 @@ name: Auto Sign-in for BBS
 
 on:
   schedule:
-    # 北京时间每天 07:00 = UTC 23:00 (前一天)
-    - cron: '0 23 * * *'
+    # 北京时间每天 07:17 = UTC 23:17 (前一天)
+    # 错开整点高峰（GitHub 官方建议），降低 schedule 延迟/任务被丢弃的风险
+    - cron: '17 23 * * *'
   workflow_dispatch:
 
 jobs:
