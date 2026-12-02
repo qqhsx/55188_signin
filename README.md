@@ -24,48 +24,17 @@
 ```
 回到你的 GitHub 仓库页面
 
-→ 点上方 Settings → 左侧 Secrets and variables → Actions→ 点 New repository secret：
+在仓库 **Settings → Secrets and variables → Actions → New repository secret** 添加：
 
 ### 按下面格式填写（支持多账号）
 
-Name: 
-```
-MY_COOKIE
-```
-Secret: 
-```
-粘贴复制的 Cookie1如：55188_passport=sdiq%2B0C5xU%2BzldSgOgEbKkJB.....
-粘贴复制的 Cookie2如：55188_passport=1D3ATFGhD2CpPFZOpf5HE2xJ.....
-粘贴复制的 Cookie3
-```
-一个 Cookie 一行
+| Secret | 说明 |
+| --- | --- |
+| `MY_COOKIE` | 粘贴复制的 Cookie1如：55188_passport=sdiq%2B0C5xU%2BzldSgOgEbKkJB.....，**支持多账号一个 Cookie 一行** |
+| `WX_AGENTID` | 填你的企业微信应用ID （企业微信消息推送**选填**）|
+| `WX_CORPID` | 填你的企业微信ID （企业微信消息推送**选填**）|
+| `WX_CORPSECRET` | 填你的企业微信应用密钥 （企业微信消息推送**选填**）|
 
-### 下面为企业微信消息推送（选填）
-
-1Name: 
-```
-WX_AGENTID
-```
-Secret:
-```
-填你的企业微信应用ID
-```
-2Name: 
-```
-WX_CORPID
-```
-Secret:
-```
-填你的企业微信ID
-```
-3Name: 
-```
-WX_CORPSECRET
-```
-Secret:
-```
-填你的企业微信应用密钥
-```
 
 ✅ 第三步：测试运行
 
